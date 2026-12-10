@@ -130,7 +130,7 @@ npx @teng-lin/agent-fetch crawl "<url>" --no-same-origin
 # Also append the final CrawlSummary JSON object (type: "summary") to stdout
 npx @teng-lin/agent-fetch crawl "<url>" --json
 
-# Print crawled URLs only (one per line)
+# Print URLs only for succeeded pages (failed pages still emit JSON lines on stdout)
 npx @teng-lin/agent-fetch crawl "<url>" -q
 ```
 
