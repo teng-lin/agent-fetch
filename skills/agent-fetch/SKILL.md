@@ -5,7 +5,7 @@ description: Fetch and extract full article content from URLs. Returns complete 
 
 # agent-fetch Skill
 
-**A better web fetch for text content.** Your built-in web fetch summarizes or truncates pages. agent-fetch extracts the complete article — every paragraph, heading, and link — using 7 extraction strategies and browser impersonation. No server required, runs as a local CLI tool.
+**A better web fetch for text content.** Your built-in web fetch summarizes or truncates pages. agent-fetch extracts the complete article — every paragraph, heading, and link — using multiple extraction strategies and browser impersonation. No server required, runs as a local CLI tool.
 
 ## When to Use This Skill
 
@@ -21,7 +21,7 @@ description: Fetch and extract full article content from URLs. Returns complete 
 agent-fetch runs via npx (no install needed):
 
 ```bash
-npx agent-fetch --help
+npx @teng-lin/agent-fetch --help
 ```
 
 ## Commands
@@ -31,7 +31,7 @@ npx agent-fetch --help
 **Default usage.** Fetches URL with browser impersonation and extracts complete article content as markdown.
 
 ```bash
-npx agent-fetch "<url>" --json
+npx @teng-lin/agent-fetch "<url>" --json
 ```
 
 **Parse the JSON output** and present to the user:
@@ -64,7 +64,7 @@ fetched_in: {latencyMs}ms
 Fetch raw HTML without extraction.
 
 ```bash
-npx agent-fetch "<url>" --raw
+npx @teng-lin/agent-fetch "<url>" --raw
 ```
 
 ### `/agent-fetch quiet <url>` - Markdown Only
@@ -72,7 +72,7 @@ npx agent-fetch "<url>" --raw
 Just the article markdown, no metadata.
 
 ```bash
-npx agent-fetch "<url>" -q
+npx @teng-lin/agent-fetch "<url>" -q
 ```
 
 ### `/agent-fetch text <url>` - Plain Text Only
@@ -80,7 +80,7 @@ npx agent-fetch "<url>" -q
 Plain text content without formatting or metadata.
 
 ```bash
-npx agent-fetch "<url>" --text
+npx @teng-lin/agent-fetch "<url>" --text
 ```
 
 ### `/agent-fetch cookies` - Use Persistent Cookies
@@ -89,10 +89,10 @@ Load cookies from a Netscape format file or pass inline:
 
 ```bash
 # From Netscape cookie file (export from browser)
-npx agent-fetch "<url>" --cookie-file ~/.cookies.txt
+npx @teng-lin/agent-fetch "<url>" --cookie-file ~/.cookies.txt
 
 # Inline cookies (repeatable)
-npx agent-fetch "<url>" --cookie "sessionId=abc123; theme=dark"
+npx @teng-lin/agent-fetch "<url>" --cookie "sessionId=abc123; theme=dark"
 ```
 
 ### `/agent-fetch selectors <url>` - Custom CSS Selectors
@@ -101,10 +101,10 @@ Extract specific elements or remove unwanted ones:
 
 ```bash
 # Extract only the article, remove navigation and ads
-npx agent-fetch "<url>" --select "article" --remove "nav, .sidebar, [class*='ad']"
+npx @teng-lin/agent-fetch "<url>" --select "article" --remove "nav, .sidebar, [class*='ad']"
 
 # Extract all divs with class "post-content"
-npx agent-fetch "<url>" --select ".post-content"
+npx @teng-lin/agent-fetch "<url>" --select ".post-content"
 ```
 
 ### `/agent-fetch crawl <url>` - Crawl Multiple Pages
@@ -112,23 +112,26 @@ npx agent-fetch "<url>" --select ".post-content"
 Follow links and extract content from multiple pages:
 
 ```bash
-# Crawl with defaults (depth: 3, max 100 pages)
-npx agent-fetch crawl "<url>"
+# Crawl with defaults (depth: 3, max 100 pages; streams JSONL per page to stdout)
+npx @teng-lin/agent-fetch crawl "<url>"
 
 # Deeper crawl with concurrency control
-npx agent-fetch crawl "<url>" --depth 5 --limit 50 --concurrency 3
+npx @teng-lin/agent-fetch crawl "<url>" --depth 5 --limit 50 --concurrency 3
 
-# Include/exclude specific URL patterns
-npx agent-fetch crawl "<url>" --include "*/blog/*" --exclude "**/archive/**"
+# Include/exclude pathname globs (comma-separated; include "/" when starting from the site root)
+npx @teng-lin/agent-fetch crawl "<url>" --include "/,/blog/**" --exclude "**/archive/**"
 
 # Add rate limiting delay between requests
-npx agent-fetch crawl "<url>" --delay 1000
+npx @teng-lin/agent-fetch crawl "<url>" --delay 1000
 
 # Allow cross-origin (stay on same origin by default)
-npx agent-fetch crawl "<url>" --no-same-origin
+npx @teng-lin/agent-fetch crawl "<url>" --no-same-origin
 
-# Output as JSONL for processing
-npx agent-fetch crawl "<url>" --json
+# Also append the final CrawlSummary JSON object (type: "summary") to stdout
+npx @teng-lin/agent-fetch crawl "<url>" --json
+
+# Print URLs only for succeeded pages (failed pages still emit JSON lines on stdout)
+npx @teng-lin/agent-fetch crawl "<url>" -q
 ```
 
 ### `/agent-fetch pdf <file>` - Extract from PDF
@@ -137,13 +140,13 @@ Extract text content from local PDF files:
 
 ```bash
 # Extract PDF as markdown with metadata
-npx agent-fetch document.pdf
+npx @teng-lin/agent-fetch document.pdf
 
 # JSON output for programmatic access
-npx agent-fetch document.pdf --json
+npx @teng-lin/agent-fetch document.pdf --json
 
 # Just the text content
-npx agent-fetch document.pdf --text
+npx @teng-lin/agent-fetch document.pdf --text
 ```
 
 ### `/agent-fetch preset` - Custom TLS Fingerprint
@@ -152,11 +155,11 @@ Impersonate different browsers to bypass fingerprinting checks:
 
 ```bash
 # Chrome 143 (default)
-npx agent-fetch "<url>" --preset "chrome-143"
+npx @teng-lin/agent-fetch "<url>" --preset "chrome-143"
 
 # iOS Safari 18
-npx agent-fetch "<url>" --preset "ios-safari-18"
+npx @teng-lin/agent-fetch "<url>" --preset "ios-safari-18"
 
 # Android Chrome 143
-npx agent-fetch "<url>" --preset "android-chrome-143"
+npx @teng-lin/agent-fetch "<url>" --preset "android-chrome-143"
 ```
